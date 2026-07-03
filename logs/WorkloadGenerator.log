@@ -1,0 +1,104 @@
+2026-07-03 04:02:26 INFO WorkloadGenerator: Starting comprehensive workload generation sequence
+2026-07-03 04:02:26 INFO WorkloadGenerator: Starting workload: idle - System idle with minimal load
+2026-07-03 04:02:26 INFO WorkloadGenerator: Recorded workload idle (workload_start) status=started
+2026-07-03 04:02:26 INFO WorkloadGenerator: Workload idle is idle (no commands)
+2026-07-03 04:02:56 INFO WorkloadGenerator: Recorded workload idle (workload_end) status=completed
+2026-07-03 04:02:56 INFO WorkloadGenerator: Workload idle completed
+2026-07-03 04:03:01 INFO WorkloadGenerator: Starting workload: memory_pressure - Sustained memory pressure
+2026-07-03 04:03:01 INFO WorkloadGenerator: Recorded workload memory_pressure (workload_start) status=started
+2026-07-03 04:03:01 INFO WorkloadGenerator: Executing: stress-ng --vm 2 --vm-bytes 4G --timeout 60s
+2026-07-03 04:04:03 INFO WorkloadGenerator: Recorded workload memory_pressure (workload_end) status=completed
+2026-07-03 04:04:03 INFO WorkloadGenerator: Workload memory_pressure completed
+2026-07-03 04:04:08 INFO WorkloadGenerator: Starting workload: swap_intensive - Heavy swap activity
+2026-07-03 04:04:08 INFO WorkloadGenerator: Recorded workload swap_intensive (workload_start) status=started
+2026-07-03 04:04:08 INFO WorkloadGenerator: Executing: stress-ng --vm 1 --vm-bytes 8G --vm-method mmap --timeout 60s
+2026-07-03 04:04:08 INFO WorkloadGenerator: Recorded workload swap_intensive (workload_end) status=completed
+2026-07-03 04:04:08 INFO WorkloadGenerator: Workload swap_intensive completed
+2026-07-03 04:04:13 INFO WorkloadGenerator: Starting workload: page_fault_intensive - High page fault rate
+2026-07-03 04:04:13 INFO WorkloadGenerator: Recorded workload page_fault_intensive (workload_start) status=started
+2026-07-03 04:04:13 INFO WorkloadGenerator: Executing: stress-ng --vm 4 --vm-method randwr --timeout 60s
+2026-07-03 04:04:13 INFO WorkloadGenerator: Recorded workload page_fault_intensive (workload_end) status=completed
+2026-07-03 04:04:13 INFO WorkloadGenerator: Workload page_fault_intensive completed
+2026-07-03 04:04:18 INFO WorkloadGenerator: Starting workload: huge_page_intensive - Huge page allocation and usage
+2026-07-03 04:04:18 INFO WorkloadGenerator: Recorded workload huge_page_intensive (workload_start) status=started
+2026-07-03 04:04:18 INFO WorkloadGenerator: Executing: stress-ng --vm 2 --vm-bytes 2G --timeout 60s
+2026-07-03 04:05:05 INFO WorkloadGenerator: Starting comprehensive workload generation sequence
+2026-07-03 04:05:05 INFO WorkloadGenerator: Starting workload: idle - System idle with minimal load
+2026-07-03 04:05:05 INFO WorkloadGenerator: Recorded workload idle (workload_start) status=started
+2026-07-03 04:05:05 INFO WorkloadGenerator: Workload idle is idle (no commands)
+2026-07-03 04:05:18 INFO WorkloadGenerator: Recorded workload huge_page_intensive (workload_end) status=completed
+2026-07-03 04:05:18 INFO WorkloadGenerator: Workload huge_page_intensive completed
+2026-07-03 04:05:23 INFO WorkloadGenerator: Starting workload: numa_memory - NUMA memory access patterns
+2026-07-03 04:05:23 INFO WorkloadGenerator: Recorded workload numa_memory (workload_start) status=started
+2026-07-03 04:05:23 INFO WorkloadGenerator: Executing: stress-ng --numa 2 --timeout 60s
+2026-07-03 04:05:35 INFO WorkloadGenerator: Recorded workload idle (workload_end) status=completed
+2026-07-03 04:05:35 INFO WorkloadGenerator: Workload idle completed
+2026-07-03 04:05:40 INFO WorkloadGenerator: Starting workload: memory_pressure - Sustained memory pressure
+2026-07-03 04:05:40 INFO WorkloadGenerator: Recorded workload memory_pressure (workload_start) status=started
+2026-07-03 04:05:40 INFO WorkloadGenerator: Executing: stress-ng --vm 2 --vm-bytes 4G --timeout 60s
+2026-07-03 04:06:23 INFO WorkloadGenerator: Recorded workload numa_memory (workload_end) status=completed
+2026-07-03 04:06:23 INFO WorkloadGenerator: Workload numa_memory completed
+2026-07-03 04:06:28 INFO WorkloadGenerator: Starting workload: mixed_cpu_memory - Mixed CPU and memory load
+2026-07-03 04:06:28 INFO WorkloadGenerator: Recorded workload mixed_cpu_memory (workload_start) status=started
+2026-07-03 04:06:28 INFO WorkloadGenerator: Executing: stress-ng --vm 1 --vm-bytes 2G --cpu 2 --timeout 60s
+2026-07-03 04:06:42 INFO WorkloadGenerator: Recorded workload memory_pressure (workload_end) status=completed
+2026-07-03 04:06:42 INFO WorkloadGenerator: Workload memory_pressure completed
+2026-07-03 04:06:47 INFO WorkloadGenerator: Starting workload: swap_intensive - Heavy swap activity
+2026-07-03 04:06:47 INFO WorkloadGenerator: Recorded workload swap_intensive (workload_start) status=started
+2026-07-03 04:06:47 INFO WorkloadGenerator: Executing: stress-ng --vm 1 --vm-bytes 8G --vm-method mmap --timeout 60s
+2026-07-03 04:06:47 INFO WorkloadGenerator: Recorded workload swap_intensive (workload_end) status=completed
+2026-07-03 04:06:47 INFO WorkloadGenerator: Workload swap_intensive completed
+2026-07-03 04:06:52 INFO WorkloadGenerator: Starting workload: page_fault_intensive - High page fault rate
+2026-07-03 04:06:52 INFO WorkloadGenerator: Recorded workload page_fault_intensive (workload_start) status=started
+2026-07-03 04:06:52 INFO WorkloadGenerator: Executing: stress-ng --vm 4 --vm-method randwr --timeout 60s
+2026-07-03 04:06:52 INFO WorkloadGenerator: Recorded workload page_fault_intensive (workload_end) status=completed
+2026-07-03 04:06:52 INFO WorkloadGenerator: Workload page_fault_intensive completed
+2026-07-03 04:06:57 INFO WorkloadGenerator: Starting workload: huge_page_intensive - Huge page allocation and usage
+2026-07-03 04:06:57 INFO WorkloadGenerator: Recorded workload huge_page_intensive (workload_start) status=started
+2026-07-03 04:06:57 INFO WorkloadGenerator: Executing: stress-ng --vm 2 --vm-bytes 2G --timeout 60s
+2026-07-03 04:07:29 INFO WorkloadGenerator: Recorded workload mixed_cpu_memory (workload_end) status=completed
+2026-07-03 04:07:29 INFO WorkloadGenerator: Workload mixed_cpu_memory completed
+2026-07-03 04:07:34 INFO WorkloadGenerator: Starting workload: cache_intensive - Cache-intensive operations
+2026-07-03 04:07:34 INFO WorkloadGenerator: Recorded workload cache_intensive (workload_start) status=started
+2026-07-03 04:07:34 INFO WorkloadGenerator: Executing: stress-ng --cache 2 --cache-level 3 --timeout 60s
+2026-07-03 04:07:57 INFO WorkloadGenerator: Recorded workload huge_page_intensive (workload_end) status=completed
+2026-07-03 04:07:57 INFO WorkloadGenerator: Workload huge_page_intensive completed
+2026-07-03 04:08:02 INFO WorkloadGenerator: Starting workload: numa_memory - NUMA memory access patterns
+2026-07-03 04:08:02 INFO WorkloadGenerator: Recorded workload numa_memory (workload_start) status=started
+2026-07-03 04:08:02 INFO WorkloadGenerator: Executing: stress-ng --numa 2 --timeout 60s
+2026-07-03 04:08:35 INFO WorkloadGenerator: Recorded workload cache_intensive (workload_end) status=completed
+2026-07-03 04:08:35 INFO WorkloadGenerator: Workload cache_intensive completed
+2026-07-03 04:08:40 INFO WorkloadGenerator: Starting workload: disk_io - Disk I/O operations
+2026-07-03 04:08:40 INFO WorkloadGenerator: Recorded workload disk_io (workload_start) status=started
+2026-07-03 04:08:40 INFO WorkloadGenerator: Executing: stress-ng --io 2 --timeout 60s
+2026-07-03 04:09:02 INFO WorkloadGenerator: Recorded workload numa_memory (workload_end) status=completed
+2026-07-03 04:09:02 INFO WorkloadGenerator: Workload numa_memory completed
+2026-07-03 04:09:07 INFO WorkloadGenerator: Starting workload: mixed_cpu_memory - Mixed CPU and memory load
+2026-07-03 04:09:07 INFO WorkloadGenerator: Recorded workload mixed_cpu_memory (workload_start) status=started
+2026-07-03 04:09:07 INFO WorkloadGenerator: Executing: stress-ng --vm 1 --vm-bytes 2G --cpu 2 --timeout 60s
+2026-07-03 04:09:40 INFO WorkloadGenerator: Recorded workload disk_io (workload_end) status=completed
+2026-07-03 04:09:40 INFO WorkloadGenerator: Workload disk_io completed
+2026-07-03 04:09:45 INFO WorkloadGenerator: Starting workload: random_mixed - Random mixed workload
+2026-07-03 04:09:45 INFO WorkloadGenerator: Recorded workload random_mixed (workload_start) status=started
+2026-07-03 04:09:45 INFO WorkloadGenerator: Executing: stress-ng --vm 1 --vm-bytes 2G --cpu 1 --io 1 --timeout 90s
+2026-07-03 04:10:09 INFO WorkloadGenerator: Recorded workload mixed_cpu_memory (workload_end) status=completed
+2026-07-03 04:10:09 INFO WorkloadGenerator: Workload mixed_cpu_memory completed
+2026-07-03 04:10:14 INFO WorkloadGenerator: Starting workload: cache_intensive - Cache-intensive operations
+2026-07-03 04:10:14 INFO WorkloadGenerator: Recorded workload cache_intensive (workload_start) status=started
+2026-07-03 04:10:14 INFO WorkloadGenerator: Executing: stress-ng --cache 2 --cache-level 3 --timeout 60s
+2026-07-03 04:11:14 INFO WorkloadGenerator: Recorded workload cache_intensive (workload_end) status=completed
+2026-07-03 04:11:14 INFO WorkloadGenerator: Workload cache_intensive completed
+2026-07-03 04:11:15 INFO WorkloadGenerator: Recorded workload random_mixed (workload_end) status=completed
+2026-07-03 04:11:15 INFO WorkloadGenerator: Workload random_mixed completed
+2026-07-03 04:11:19 INFO WorkloadGenerator: Starting workload: disk_io - Disk I/O operations
+2026-07-03 04:11:19 INFO WorkloadGenerator: Recorded workload disk_io (workload_start) status=started
+2026-07-03 04:11:19 INFO WorkloadGenerator: Executing: stress-ng --io 2 --timeout 60s
+2026-07-03 04:11:20 INFO WorkloadGenerator: Workload generation sequence completed
+2026-07-03 04:12:19 INFO WorkloadGenerator: Recorded workload disk_io (workload_end) status=completed
+2026-07-03 04:12:19 INFO WorkloadGenerator: Workload disk_io completed
+2026-07-03 04:12:24 INFO WorkloadGenerator: Starting workload: random_mixed - Random mixed workload
+2026-07-03 04:12:24 INFO WorkloadGenerator: Recorded workload random_mixed (workload_start) status=started
+2026-07-03 04:12:24 INFO WorkloadGenerator: Executing: stress-ng --vm 1 --vm-bytes 2G --cpu 1 --io 1 --timeout 90s
+2026-07-03 04:13:55 INFO WorkloadGenerator: Recorded workload random_mixed (workload_end) status=completed
+2026-07-03 04:13:55 INFO WorkloadGenerator: Workload random_mixed completed
+2026-07-03 04:14:00 INFO WorkloadGenerator: Workload generation sequence completed

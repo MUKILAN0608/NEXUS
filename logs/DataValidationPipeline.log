@@ -1,0 +1,12 @@
+2026-07-03 04:11:52 INFO DataValidationPipeline: Starting data validation
+2026-07-03 04:11:52 INFO DataValidationPipeline: Memory Metrics: Memory metrics: 330 OK
+2026-07-03 04:11:52 INFO DataValidationPipeline: Graph Snapshots: Graph snapshots: 330 OK
+2026-07-03 04:11:52 INFO DataValidationPipeline: Temporal Sequences: Temporal sequences: 0 < 30
+2026-07-03 04:11:52 INFO DataValidationPipeline: Process Data: Process data: 100 unique PIDs OK
+2026-07-03 04:11:52 INFO DataValidationPipeline: Workload Variety: Workload types: 10 OK
+2026-07-03 04:14:31 INFO DataValidationPipeline: Starting data validation
+2026-07-03 04:14:31 INFO DataValidationPipeline: Memory Metrics: Memory metrics: 360 OK
+2026-07-03 04:14:31 INFO DataValidationPipeline: Graph Snapshots: Graph snapshots: 360 OK
+2026-07-03 04:14:31 INFO DataValidationPipeline: Temporal Sequences: Temporal sequences: 0 < 30
+2026-07-03 04:14:31 INFO DataValidationPipeline: Process Data: Process data: 100 unique PIDs OK
+2026-07-03 04:14:31 INFO DataValidationPipeline: Workload Variety: Workload types: 10 OK

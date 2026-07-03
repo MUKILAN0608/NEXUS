@@ -1,0 +1,46 @@
+collector:
+  interval_seconds: 1
+  sqlite_path: ./data/memory_intelligence.db
+  metrics:
+    - ram
+    - swap
+    - page_faults
+    - huge_pages
+    - numa
+    - buddy
+    - page_cache
+    - slab
+    - dirty
+    - oom
+    - rss
+    - vms
+    - zones
+
+ebpf:
+  enabled: false
+  sqlite_path: ./data/memory_intelligence.db
+  interval_seconds: 1
+graph:
+  snapshot_interval: 1
+  sqlite_path: ./data/memory_intelligence.db
+dataset:
+  sequence_length: 4
+  predict_horizon: 1
+  sqlite_path: ./data/memory_intelligence.db
+model:
+  hidden_channels: 128
+  num_layers: 3
+  lr: 0.001
+  epochs: 5
+  batch_size: 8
+  checkpoint_path: ./data/gnn_checkpoint.pt
+game:
+  sqlite_path: ./data/memory_intelligence.db
+  swap_cost: 1.3
+  huge_page_reward: 0.8
+  delay_penalty: 0.4
+ipc:
+  zmq_pub: "ipc://./ipc/collector.sock"
+  zmq_sub: "ipc://./ipc/feature.sock"
+dashboard:
+  port: 8501

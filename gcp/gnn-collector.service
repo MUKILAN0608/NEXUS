@@ -1,0 +1,14 @@
+[Unit]
+Description=GNN Memory Intelligence Collector Service
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/gnn-memory-intelligence
+ExecStart=/opt/gnn-memory-intelligence/venv/bin/python3 -m collector
+Restart=on-failure
+RestartSec=5
+User=root
+
+[Install]
+WantedBy=multi-user.target
