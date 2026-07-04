@@ -1,0 +1,13 @@
+GRAPH MEMORY INTELLIGENCE EVALUATION REPORT
+
+samples: 5200
+mean_confidence: 0.3677543425612724
+mean_uncertainty: 0.00013027282334302865
+mean_inference_latency_ms: 2.0627614179032276
+
+Per-target metrics:
+  memory_pressure: samples=5200 mae=0.7725222849044128 rmse=0.8180367274967488 r2=-2.021122457709489
+  fragmentation: samples=5200 mae=0.7809219119181999 rmse=0.8196888855530896 r2=None
+  swap_usage: samples=5200 mae=0.0255891893675121 rmse=0.03405493013747522 r2=None
+  huge_page_usage: samples=5200 mae=0.0024578257540885644 rmse=0.0028184463016951763 r2=None
+  numa_imbalance: samples=5200 mae=0.6255839783072612 rmse=0.6461519111479643 r2=-0.9387315315982268

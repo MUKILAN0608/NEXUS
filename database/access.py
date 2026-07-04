@@ -63,7 +63,7 @@ class DatabaseClient:
             metrics.get("collection_confidence", 1.0),
         ]
         self.conn.execute(
-            f"INSERT INTO memory_metrics ({', '.join(columns)}) VALUES ({', '.join(['?'] * len(columns))})",
+            f"INSERT OR REPLACE INTO memory_metrics ({', '.join(columns)}) VALUES ({', '.join(['?'] * len(columns))})",
             values,
         )
         self.conn.commit()

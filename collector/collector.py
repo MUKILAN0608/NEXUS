@@ -15,16 +15,31 @@ class MemoryCollector:
         self.db = DatabaseClient(config["collector"]["sqlite_path"])
         self.metrics_to_collect = config["collector"].get("metrics", [])
 
+    def _optional_metric(self, name: str, parser, default):
+        try:
+            return parser(), True
+        except (FileNotFoundError, PermissionError, OSError) as exc:
+            self.log.debug("Optional collector source %s unavailable: %s", name, exc)
+            return default, False
+        except Exception as exc:
+            self.log.warning("Collector source %s failed: %s", name, exc)
+            return default, False
+
     def collect(self) -> None:
+        start_time = time.perf_counter()
         timestamp = int(time.time())
         self.log.info("Collecting system memory metrics at %s", datetime.utcfromtimestamp(timestamp).isoformat())
-        meminfo = SystemInspector.parse_meminfo()
-        vmstat = SystemInspector.parse_vmstat()
-        zoneinfo = SystemInspector.parse_zoneinfo()
-        slabinfo = SystemInspector.parse_slabinfo()
-        numa_stats = SystemInspector.parse_numastat()
-        processes = SystemInspector.collect_process_memory(limit=50)
-        buddy_stats = self._parse_buddy_stats()
+        sources = [
+            self._optional_metric("meminfo", SystemInspector.parse_meminfo, {}),
+            self._optional_metric("vmstat", SystemInspector.parse_vmstat, {}),
+            self._optional_metric("zoneinfo", SystemInspector.parse_zoneinfo, {}),
+            self._optional_metric("slabinfo", SystemInspector.parse_slabinfo, {}),
+            self._optional_metric("numastat", SystemInspector.parse_numastat, {}),
+            self._optional_metric("process_memory", lambda: SystemInspector.collect_process_memory(limit=50), []),
+            self._optional_metric("buddyinfo", self._parse_buddy_stats, {}),
+        ]
+        meminfo, vmstat, zoneinfo, slabinfo, numa_stats, processes, buddy_stats = [item[0] for item in sources]
+        confidence = sum(1 for _, ok in sources if ok) / len(sources)
         memory_metrics = {
             **meminfo,
             **vmstat,
@@ -32,6 +47,8 @@ class MemoryCollector:
             "slab_stats": slabinfo,
             "numa_stats": numa_stats,
             "buddy_stats": buddy_stats,
+            "collection_latency_ms": (time.perf_counter() - start_time) * 1000,
+            "collection_confidence": confidence,
         }
         self.db.insert_memory_metrics(timestamp, memory_metrics)
         self.db.insert_process_metrics(timestamp, processes)
@@ -43,10 +60,10 @@ class MemoryCollector:
             raw = SystemInspector.read_proc_file("/proc/buddyinfo")
             for line in raw.splitlines():
                 parts = line.split()
-                if len(parts) < 4:
+                if len(parts) < 5:
                     continue
-                zone = parts[2]
-                counts = [int(value) for value in parts[3:]]
+                zone = parts[3]
+                counts = [int(value) for value in parts[4:] if value.isdigit()]
                 buddy[f"{zone}"] = sum(counts)
         except FileNotFoundError:
             self.log.warning("/proc/buddyinfo not available")

@@ -169,69 +169,92 @@ class ComprehensiveMemoryCollector:
 
     def collect(self) -> None:
         """Collect comprehensive memory metrics from Linux."""
+        start_time = time.perf_counter()
         timestamp = int(time.time())
         self.log.info("Collecting comprehensive memory metrics at %s", datetime.utcfromtimestamp(timestamp).isoformat())
+        attempted_sources = 0
+        successful_sources = 0
         
         # Collect mandatory metrics (always available to regular users)
         try:
+            attempted_sources += 1
             meminfo = self._parse_meminfo_full()
+            successful_sources += 1
         except Exception as exc:
             self.log.warning("Failed to parse meminfo: %s", exc)
             meminfo = {}
         
         try:
+            attempted_sources += 1
             vmstat = self._parse_vmstat_full()
+            successful_sources += 1
         except Exception as exc:
             self.log.warning("Failed to parse vmstat: %s", exc)
             vmstat = {}
         
         try:
+            attempted_sources += 1
             stat = self._parse_stat_full()
+            successful_sources += 1
         except Exception as exc:
             self.log.warning("Failed to parse stat: %s", exc)
             stat = {}
         
         try:
+            attempted_sources += 1
             swaps = self._parse_swaps_full()
+            successful_sources += 1
         except Exception as exc:
             self.log.warning("Failed to parse swaps: %s", exc)
             swaps = {}
         
         # Collect optional metrics (may require root or not be available)
         try:
+            attempted_sources += 1
             pagetypeinfo = self._parse_pagetypeinfo()
+            successful_sources += 1
         except Exception as exc:
             self.log.debug("Failed to parse pagetypeinfo (optional): %s", exc)
             pagetypeinfo = {}
         
         try:
+            attempted_sources += 1
             numa_stats = self._get_numa_stats()
+            successful_sources += 1
         except Exception as exc:
             self.log.debug("Failed to collect NUMA stats (optional): %s", exc)
             numa_stats = {}
         
         # Collect process metrics
         try:
+            attempted_sources += 1
             processes = self._collect_process_memory_detailed()
+            successful_sources += 1
         except Exception as exc:
             self.log.warning("Failed to collect process metrics: %s", exc)
             processes = []
         
         # Collect additional stats
         try:
+            attempted_sources += 1
             buddy_stats = SystemInspector.parse_slabinfo()
+            successful_sources += 1
         except Exception as exc:
             self.log.debug("Failed to parse buddy stats (optional): %s", exc)
             buddy_stats = {}
         
         try:
+            attempted_sources += 1
             slab_stats = SystemInspector.parse_slabinfo()
+            successful_sources += 1
         except Exception as exc:
             self.log.debug("Failed to parse slab stats (optional): %s", exc)
             slab_stats = {}
         
         try:
+            attempted_sources += 1
             zone_stats = SystemInspector.parse_zoneinfo()
+            successful_sources += 1
         except Exception as exc:
             self.log.debug("Failed to parse zone stats (optional): %s", exc)
             zone_stats = {}
@@ -247,6 +270,8 @@ class ComprehensiveMemoryCollector:
             "buddy_stats": buddy_stats,
             "slab_stats": slab_stats,
             "zone_stats": zone_stats,
+            "collection_latency_ms": (time.perf_counter() - start_time) * 1000,
+            "collection_confidence": successful_sources / attempted_sources if attempted_sources else 0.0,
         }
         
         # Insert into database

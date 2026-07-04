@@ -1,0 +1,252 @@
+GRAPH MEMORY INTELLIGENCE FRAMEWORK - BRIEF PROJECT DETAILS
+===========================================================
+
+Project path:
+  /home/higherstudies6108/GNN
+
+
+1. PROJECT OVERVIEW
+===================
+
+Graph Memory Intelligence is a local Linux memory monitoring and prediction
+framework. It collects Linux memory and process metrics, stores them in SQLite,
+converts runtime memory state into graph snapshots, trains a temporal GNN model,
+generates memory-risk predictions, creates recommendations, records events, and
+displays everything in a Streamlit dashboard.
+
+Current project status:
+  Working local prototype.
+
+Current maturity:
+  Core prototype:              around 75%
+  Research/professional polish: around 65%
+  Production readiness:         around 50%
+
+
+2. CURRENT PIPELINE
+===================
+
+  Linux /proc memory and process metrics
+      -> SQLite database
+      -> graph snapshot generation
+      -> temporal sequence generation
+      -> GNN model training
+      -> inference and prediction generation
+      -> event and recommendation generation
+      -> Streamlit dashboard
+
+
+3. MAIN IMPLEMENTED FEATURES
+============================
+
+Implemented:
+
+  - SQLite database schema and automatic initialization.
+  - Linux memory metric collection.
+  - Process memory metric collection.
+  - Graph snapshot generation using PyTorch/PyTorch Geometric data.
+  - Temporal sequence generation for GNN training.
+  - GNN training with validation split, gradient clipping, seed control, and
+    checkpoint saving.
+  - Inference service that generates prediction rows.
+  - Prediction confidence, uncertainty, latency, trend, and future-health
+    metadata.
+  - Prediction-derived runtime events.
+  - Event de-duplication to reduce repeated alert spam.
+  - Game-theoretic recommendation generation.
+  - Bounded best-response congestion-game recommendation approximation.
+  - Streamlit dashboard with status, predictions, memory charts, graph charts,
+    runtime events, recommendations, and raw data views.
+  - Manual dashboard refresh instead of continuous auto-refresh.
+  - Evaluation report generation in TXT, JSON, and CSV formats.
+  - Multi-mode run.sh launcher.
+
+
+4. IMPORTANT FIXES COMPLETED
+============================
+
+Fixed:
+
+  - Missing predictions table.
+  - Dashboard crash from missing database tables.
+  - ModuleNotFoundError for local database imports.
+  - Streamlit being launched incorrectly as plain Python.
+  - Zero temporal training samples.
+  - PyTorch graph loading issue with newer torch.load behavior.
+  - Training failure from no available data.
+  - Empty prediction output.
+  - Dashboard chart mixed-type rendering error.
+  - Dashboard slowdown caused by repeated auto-refresh.
+  - Duplicate temporal sequence and prediction generation.
+  - Repeated alert spam through event de-duplication.
+  - Slow normal startup caused by repeatedly deserializing old graph snapshots.
+
+
+5. MAIN FILES
+=============
+
+  run.sh
+    Main launcher for full system and individual modes.
+
+  database/schema.py
+    SQLite schema and runtime table creation.
+
+  database/access.py
+    Database helper/client layer.
+
+  collector/comprehensive_collector.py
+    Detailed Linux memory collector.
+
+  collector/collector.py
+    Runtime collector service.
+
+  graph/builder.py
+    Converts memory/process state into graph snapshots.
+
+  dataset/sequence_generator.py
+    Builds temporal sequences from graph snapshots.
+
+  dataset/temporal.py
+    Loads temporal graph data for model training.
+
+  training/train_model.py
+    Trains the GNN model.
+
+  inference/serve_inference.py
+    Runs inference, predictions, events, and recommendations.
+
+  game_theory/recommender.py
+    Game-theoretic recommendation engine.
+
+  evaluation/run_evaluation.py
+    Generates model evaluation reports.
+
+  dashboard/app.py
+    Streamlit dashboard.
+
+  tests/
+    Basic regression tests.
+
+
+6. HOW TO RUN
+=============
+
+Start the full system:
+
+  bash run.sh
+
+Open dashboard:
+
+  http://localhost:8501
+
+Run only the dashboard:
+
+  bash run.sh dashboard-only
+
+Train only:
+
+  bash run.sh train-only
+
+Run collector only:
+
+  bash run.sh collect-only
+
+Run graph builder only:
+
+  bash run.sh graph-only
+
+Run inference only:
+
+  bash run.sh inference-only
+
+Generate evaluation report:
+
+  bash run.sh evaluate
+
+Regenerate temporal sequences:
+
+  bash run.sh regenerate
+
+Reset runtime database and checkpoint:
+
+  CONFIRM_RESET=yes bash run.sh reset
+
+Run tests:
+
+  venv/bin/python -m pytest
+
+
+7. CURRENT VERIFIED DATA STATE
+==============================
+
+Latest verified database counts:
+
+  memory_metrics       2158
+  process_metrics      125712
+  graph_snapshots      5207
+  temporal_sequences   5203
+  predictions          5204
+  recommendations      9309
+  events               1913
+  graph_metadata       1915
+  graph_nodes          101401
+  graph_edges          191312
+
+
+8. EVALUATION STATUS
+====================
+
+Evaluation report location:
+
+  data/evaluation/evaluation_report.txt
+  data/evaluation/evaluation_report.json
+  data/evaluation/prediction_evaluation_rows.csv
+
+Latest evaluation summary:
+
+  samples: 5200
+  mean_confidence: 0.3677543425612724
+  mean_uncertainty: 0.00013027282334302865
+  mean_inference_latency_ms: 2.0627614179032276
+
+Important note:
+  The pipeline is working, but the model is still trained on local prototype
+  data. The predictions should be treated as prototype/research outputs, not
+  final scientific conclusions.
+
+
+9. WHAT IS STILL PENDING
+========================
+
+Main pending work:
+
+  - Improve scientific label quality for fragmentation and NUMA imbalance.
+  - Add stronger graph structure with NUMA nodes, memory zones, slab/cache data,
+    and more meaningful edge weights.
+  - Improve model quality with more data, longer training, better metrics, and
+    stronger validation.
+  - Add model versioning and full benchmark reports.
+  - Add deeper prediction explanations and model health monitoring.
+  - Add drift detection for long-running inference.
+  - Add direct eBPF/kernel event ingestion.
+  - Add event de-duplication windows by severity/process context.
+  - Add recommendation success tracking.
+  - Add safer constraints for real kernel/memory actions.
+  - Improve dashboard visual polish and add deeper process drill-down filters.
+  - Add formal database migration versioning.
+  - Add broader tests and full integration tests.
+  - Improve production deployment with health checks, service supervision, and
+    structured logging.
+
+
+10. FINAL SUMMARY
+=================
+
+The project is now a functional local prototype. It can collect Linux memory
+data, build graph snapshots, train a temporal GNN, generate predictions, create
+events and recommendations, evaluate prediction quality, and display results in
+a dashboard.
+
+The next stage should focus on better data quality, stronger model evaluation,
+professional dashboard refinement, deeper graph modeling, eBPF integration, and
+production-grade service management.

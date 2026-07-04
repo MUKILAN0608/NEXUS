@@ -1,4 +1,5 @@
 import io
+import json
 import sqlite3
 from dataclasses import dataclass
 from typing import List
@@ -113,13 +114,61 @@ class TemporalGraphDataset(InMemoryDataset):
                 "end_timestamp": end_ts,
                 "target_timestamp": target_ts,
                 "memory_pressure": (total_ram - (metrics.get("available_ram") or metrics.get("free_ram") or 0)) / total_ram,
-                "fragmentation": 0.0,
+                "fragmentation": self._compute_fragmentation(metrics),
                 "swap_usage": ((swap_total - (metrics.get("swap_free") or 0)) / swap_total) if swap_total > 0 else 0.0,
                 "huge_page_usage": ((huge_total - (metrics.get("huge_pages_free") or 0)) / huge_total) if huge_total > 0 else 0.0,
-                "numa_imbalance": 0.0,
+                "numa_imbalance": self._compute_numa_imbalance(metrics),
             }
             rows.append(row)
         return rows
+
+    def _decode_json_metric(self, value):
+        if not value:
+            return {}
+        if isinstance(value, dict):
+            return value
+        try:
+            return json.loads(value)
+        except (TypeError, json.JSONDecodeError):
+            return {}
+
+    def _compute_fragmentation(self, metrics) -> float:
+        buddy = self._decode_json_metric(metrics.get("buddy_stats"))
+        if not buddy:
+            return 0.0
+        total_free_blocks = 0.0
+        largest_zone_blocks = 0.0
+        for value in buddy.values():
+            if isinstance(value, dict):
+                counts = [float(item) for item in value.values() if isinstance(item, (int, float))]
+            elif isinstance(value, list):
+                counts = [float(item) for item in value if isinstance(item, (int, float))]
+            elif isinstance(value, (int, float)):
+                counts = [float(value)]
+            else:
+                counts = []
+            total_free_blocks += sum(counts)
+            largest_zone_blocks += max(counts) if counts else 0.0
+        if total_free_blocks <= 0:
+            return 0.0
+        return max(0.0, min(1.0, 1.0 - (largest_zone_blocks / total_free_blocks)))
+
+    def _compute_numa_imbalance(self, metrics) -> float:
+        numa = self._decode_json_metric(metrics.get("numa_stats"))
+        numeric_values = []
+        for value in numa.values():
+            if isinstance(value, (int, float)):
+                numeric_values.append(float(value))
+            elif isinstance(value, str):
+                for token in value.replace(":", " ").split():
+                    if token.isdigit():
+                        numeric_values.append(float(token))
+        if len(numeric_values) < 2:
+            return 0.0
+        total = sum(numeric_values)
+        if total <= 0:
+            return 0.0
+        return max(0.0, min(1.0, (max(numeric_values) - min(numeric_values)) / total))
 
     def _history_timestamps(self, conn, row, graph_blobs) -> List[int]:
         ordered = sorted(ts for ts in graph_blobs if row["start_timestamp"] <= ts <= row["end_timestamp"])

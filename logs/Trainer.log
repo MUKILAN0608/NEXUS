@@ -46,3 +46,31 @@
 2026-07-03 06:07:52 INFO Trainer: Epoch 4 complete, train_loss=0.000038, val_loss=0.000038
 2026-07-03 06:07:53 INFO Trainer: Epoch 5 complete, train_loss=0.000040, val_loss=0.000041
 2026-07-03 06:07:53 INFO Trainer: Saved best checkpoint from epoch 3 to ./data/gnn_checkpoint.pt
+2026-07-03 07:38:53 INFO Trainer: Starting training: samples=3289, device=cpu, epochs=5, batch_size=8
+2026-07-03 07:38:57 INFO Trainer: Epoch 1 complete, train_loss=0.004035, val_loss=0.000056
+2026-07-03 07:39:01 INFO Trainer: Epoch 2 complete, train_loss=0.000275, val_loss=0.000013
+2026-07-03 07:39:04 INFO Trainer: Epoch 3 complete, train_loss=0.000269, val_loss=0.000056
+2026-07-03 07:39:08 INFO Trainer: Epoch 4 complete, train_loss=0.000281, val_loss=0.000006
+2026-07-03 07:39:12 INFO Trainer: Epoch 5 complete, train_loss=0.000258, val_loss=0.000005
+2026-07-03 07:39:12 INFO Trainer: Saved best checkpoint from epoch 5 to ./data/gnn_checkpoint.pt
+2026-07-03 08:26:51 INFO Trainer: Starting training: samples=3416, device=cpu, epochs=5, batch_size=8
+2026-07-03 08:26:55 INFO Trainer: Epoch 1 complete, train_loss=0.004088, val_loss=0.000131
+2026-07-03 08:26:59 INFO Trainer: Epoch 2 complete, train_loss=0.000334, val_loss=0.000119
+2026-07-03 08:27:02 INFO Trainer: Epoch 3 complete, train_loss=0.000360, val_loss=0.000018
+2026-07-03 08:27:06 INFO Trainer: Epoch 4 complete, train_loss=0.000296, val_loss=0.000281
+2026-07-03 08:27:10 INFO Trainer: Epoch 5 complete, train_loss=0.000338, val_loss=0.000725
+2026-07-03 08:27:10 INFO Trainer: Saved best checkpoint from epoch 3 to ./data/gnn_checkpoint.pt
+2026-07-03 09:16:26 INFO Trainer: Starting training: samples=5203, device=cpu, epochs=5, batch_size=8
+2026-07-03 09:16:32 INFO Trainer: Epoch 1 complete, train_loss=0.080391, val_loss=0.059912
+2026-07-03 09:16:38 INFO Trainer: Epoch 2 complete, train_loss=0.052598, val_loss=0.043096
+2026-07-03 09:16:43 INFO Trainer: Epoch 3 complete, train_loss=0.048698, val_loss=0.043860
+2026-07-03 09:16:49 INFO Trainer: Epoch 4 complete, train_loss=0.047554, val_loss=0.042125
+2026-07-03 09:16:55 INFO Trainer: Epoch 5 complete, train_loss=0.046423, val_loss=0.049735
+2026-07-03 09:16:55 INFO Trainer: Saved best checkpoint from epoch 4 to ./data/gnn_checkpoint.pt
+2026-07-04 03:47:23 INFO Trainer: Starting training: samples=15810, device=cpu, epochs=5, batch_size=8
+2026-07-04 03:47:40 INFO Trainer: Epoch 1 complete, train_loss=0.050388, val_loss=0.042766
+2026-07-04 03:47:55 INFO Trainer: Epoch 2 complete, train_loss=0.032092, val_loss=0.006759
+2026-07-04 03:48:10 INFO Trainer: Epoch 3 complete, train_loss=0.007454, val_loss=0.007446
+2026-07-04 03:48:25 INFO Trainer: Epoch 4 complete, train_loss=0.007264, val_loss=0.006213
+2026-07-04 03:48:40 INFO Trainer: Epoch 5 complete, train_loss=0.007136, val_loss=0.013163
+2026-07-04 03:48:40 INFO Trainer: Saved best checkpoint from epoch 4 to ./data/gnn_checkpoint.pt

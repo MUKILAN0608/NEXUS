@@ -34,6 +34,10 @@ model:
   epochs: 5
   batch_size: 8
   checkpoint_path: ./data/gnn_checkpoint.pt
+inference:
+  interval_seconds: 1
+  max_snapshots_per_cycle: 20
+  recommendation_interval_seconds: 30
 game:
   sqlite_path: ./data/memory_intelligence.db
   swap_cost: 1.3

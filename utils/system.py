@@ -58,7 +58,10 @@ class SystemInspector:
     @staticmethod
     def parse_slabinfo() -> Dict[str, int]:
         result = {}
-        raw = SystemInspector.read_proc_file("/proc/slabinfo")
+        try:
+            raw = SystemInspector.read_proc_file("/proc/slabinfo")
+        except (FileNotFoundError, PermissionError, OSError):
+            return result
         for line in raw.splitlines()[2:]:
             cells = line.split()
             if len(cells) < 5:
@@ -104,6 +107,12 @@ class SystemInspector:
         result = {}
         for line in raw.splitlines():
             if "numa_hit" in line or "numa_miss" in line or "numa_foreign" in line:
-                key, value = line.strip().split(":")
-                result[key.strip()] = int(value.strip())
+                stripped = line.strip()
+                if ":" in stripped:
+                    key, value = stripped.split(":", 1)
+                    result[key.strip()] = int(value.strip().split()[0])
+                else:
+                    parts = stripped.split()
+                    if len(parts) >= 2 and parts[-1].isdigit():
+                        result[parts[0]] = int(parts[-1])
         return result

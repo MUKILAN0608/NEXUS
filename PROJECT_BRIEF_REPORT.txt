@@ -1,0 +1,2324 @@
+GRAPH MEMORY INTELLIGENCE FRAMEWORK
+BRIEF PROJECT REPORT
+
+Project path:
+  /home/higherstudies6108/GNN
+
+Report date:
+  2026-07-03
+
+
+1. PROJECT OVERVIEW
+===================
+
+This project is a local Linux memory intelligence framework that collects
+runtime memory and process metrics, converts them into graph snapshots, trains
+a graph neural network model, generates memory-health predictions, creates
+events and recommendations, and displays the results through a Streamlit
+dashboard.
+
+The current system is an operational end-to-end prototype. It is suitable for
+local experimentation, demonstration, and continued research development. It
+should not yet be treated as a final production or scientifically validated
+memory-optimization system.
+
+
+2. MAIN PIPELINE
+================
+
+Current working flow:
+
+  Linux /proc memory and process data
+      -> SQLite database
+      -> graph snapshot builder
+      -> temporal graph sequence generator
+      -> GNN training pipeline
+      -> inference and prediction service
+      -> event intelligence
+      -> game-theoretic recommendations
+      -> Streamlit dashboard
+
+
+3. MAJOR IMPLEMENTED FEATURES
+=============================
+
+Implemented:
+
+  - Linux memory metric collection.
+  - Process memory metric collection.
+  - SQLite database schema and runtime access layer.
+  - Graph snapshot generation using PyTorch Geometric data structures.
+  - Temporal graph sequence generation for model training.
+  - GNN training pipeline with checkpoint saving.
+  - Inference service that generates predictions.
+  - Prediction confidence, uncertainty, memory trend, and latency metadata.
+  - Runtime event generation from prediction thresholds.
+  - Event de-duplication to reduce repeated alert spam.
+  - Game-theoretic recommendation generation.
+  - Bounded best-response congestion-game recommendation refinement.
+  - Streamlit dashboard with status cards, graphs, alerts, recommendations,
+    runtime tables, and raw data views.
+  - Manual dashboard refresh to avoid continuous reload slowdown.
+  - Evaluation report generation in CSV, JSON, and TXT formats.
+  - Multi-mode run.sh launcher.
+
+
+4. CURRENT DATABASE SIZE
+========================
+
+Latest verified runtime data:
+
+  memory_metrics       5056
+  process_metrics      270612
+  graph_snapshots      8097
+  temporal_sequences   5203
+  predictions          8094
+  recommendations      23759
+  events               1924
+  graph_metadata       4805
+  graph_nodes          254571
+  graph_edges          480312
+
+
+5. MODEL OUTPUT TARGETS
+=======================
+
+The model currently predicts:
+
+  - memory_pressure
+  - fragmentation
+  - swap_usage
+  - huge_page_usage
+  - numa_imbalance
+
+These are continuous regression-style outputs in the range 0.0 to 1.0.
+Because this is not a classification model, the correct quality metrics are
+MAE, RMSE, and R2 rather than simple classification accuracy.
+
+
+6. CURRENT EVALUATION METRICS
+=============================
+
+Evaluation sample count:
+
+  samples: 5200
+
+Runtime/inference metrics:
+
+  mean_confidence:             0.3677543425612724
+  mean_uncertainty:            0.00013027282334302865
+  mean_inference_latency_ms:   2.0627614179032276
+
+Per-target regression metrics:
+
+  memory_pressure
+    samples: 5200
+    MAE:     0.7725222849044128
+    RMSE:    0.8180367274967488
+    R2:      -2.021122457709489
+
+  fragmentation
+    samples: 5200
+    MAE:     0.7809219119181999
+    RMSE:    0.8196888855530896
+    R2:      None
+
+  swap_usage
+    samples: 5200
+    MAE:     0.0255891893675121
+    RMSE:    0.03405493013747522
+    R2:      None
+
+  huge_page_usage
+    samples: 5200
+    MAE:     0.0024578257540885644
+    RMSE:    0.0028184463016951763
+    R2:      None
+
+  numa_imbalance
+    samples: 5200
+    MAE:     0.6255839783072612
+    RMSE:    0.6461519111479643
+    R2:      -0.9387315315982268
+
+
+7. METRIC INTERPRETATION
+========================
+
+Lower MAE and RMSE values are better.
+
+Current strongest targets:
+
+  - huge_page_usage
+  - swap_usage
+
+These have low MAE and RMSE, meaning the model is currently much closer on
+these outputs.
+
+Current weak targets:
+
+  - memory_pressure
+  - fragmentation
+  - numa_imbalance
+
+These need better labels, more training data, and stronger model tuning.
+Negative R2 values mean the current model is not yet better than a simple
+baseline for those targets.
+
+Overall accuracy status:
+
+  The pipeline is working, but model quality is not yet research-grade.
+  Current results prove the system can collect data, train, infer, evaluate,
+  and visualize results. The next phase should improve prediction quality.
+
+
+8. HOW TO RUN
+=============
+
+Start full framework:
+
+  bash run.sh
+
+Start only dashboard:
+
+  bash run.sh dashboard-only
+
+Run training only:
+
+  bash run.sh train-only
+
+Run evaluation report:
+
+  bash run.sh evaluate
+
+Regenerate temporal sequences:
+
+  bash run.sh regenerate
+
+Run tests:
+
+  venv/bin/python -m pytest
+
+Dashboard URL:
+
+  http://localhost:8501
+
+
+9. IMPORTANT OUTPUT FILES
+=========================
+
+Main database:
+
+  data/memory_intelligence.db
+
+Model checkpoint:
+
+  data/gnn_checkpoint.pt
+
+Evaluation reports:
+
+  data/evaluation/evaluation_report.txt
+  data/evaluation/evaluation_report.json
+  data/evaluation/prediction_evaluation_rows.csv
+
+Detailed implementation report:
+
+  IMPLEMENTATION_STATUS_REPORT.txt
+
+
+10. CURRENT PROJECT STATUS
+==========================
+
+Estimated completion:
+
+  Core local prototype:        80%
+  Research-grade quality:      65%
+  Production readiness:        50%
+
+Current status:
+
+  The system is functional end to end. It can collect Linux memory data,
+  build graph snapshots, train a GNN, generate predictions, create events,
+  produce recommendations, evaluate model output, and show the results in a
+  dashboard.
+
+
+11. MAIN PENDING WORK
+=====================
+
+Highest-priority pending improvements:
+
+  - Improve model quality for memory_pressure, fragmentation, and
+    numa_imbalance.
+  - Add stronger Linux allocator and NUMA label formulas.
+  - Add train/validation/test evaluation reports with longer training runs.
+  - Add model versioning and hyperparameter configuration.
+  - Add deeper dashboard process drill-down.
+  - Add direct eBPF/kernel event ingestion.
+  - Add recommendation success tracking.
+  - Add production process management and health checks.
+
+
+12. FINAL SUMMARY
+=================
+
+This project is now a working Linux graph-memory intelligence prototype.
+The engineering pipeline is in place and verified. The current main weakness
+is not infrastructure, but model accuracy on the harder memory-health targets.
+The next development phase should focus on better labels, better training data,
+longer model training, and formal benchmarking.
+
+
+13. RESEARCH COMPLETION REQUIREMENTS
+====================================
+
+The final target is not only a functioning application. The final target is a
+research-grade Linux Kernel Memory Intelligence Framework suitable for
+reproducible experimentation, publication-quality evaluation, and conference
+demonstration.
+
+This section compares the current project state against the required
+research-completion checklist.
+
+
+14. LINUX KERNEL INTEGRATION REQUIREMENTS
+=========================================
+
+Required native Linux sources:
+
+  procfs
+    Current status: implemented / partial
+    Notes: memory and process data are collected from Linux /proc sources.
+
+  sysfs
+    Current status: partial
+    Notes: some huge page and kernel memory information can be derived from
+    sysfs-style sources, but full sysfs coverage is not complete.
+
+  vmstat
+    Current status: implemented / partial
+    Notes: vmstat-derived values are used for memory behavior and swap/page
+    activity where available.
+
+  buddyinfo
+    Current status: implemented / partial
+    Notes: buddy allocator statistics are collected and now used for
+    fragmentation label calculation where present.
+
+  slabinfo
+    Current status: implemented / partial
+    Notes: slab information is collected when readable by the current user.
+
+  zoneinfo
+    Current status: partial
+    Notes: zone-level collection exists, but zone nodes and full zone modeling
+    are not yet complete.
+
+  numastat
+    Current status: implemented / partial
+    Notes: NUMA statistics are collected where available and now used for NUMA
+    imbalance label calculation.
+
+  pagetypeinfo
+    Current status: pending
+    Notes: full pagetypeinfo integration is not yet implemented.
+
+  PSI
+    Current status: pending / partial
+    Notes: Pressure Stall Information needs explicit collection and dashboard
+    visualization.
+
+  perf
+    Current status: pending
+    Notes: perf-based measurements are not yet integrated.
+
+  tracefs
+    Current status: pending
+    Notes: tracefs ingestion is not yet active.
+
+  eBPF tracepoints
+    Current status: pending
+    Notes: eBPF support is still optional/placeholder and not yet active as a
+    full kernel tracing pipeline.
+
+Synthetic metric policy:
+
+  Current status: mostly satisfied for collected runtime metrics.
+  Important note: the framework now uses real local Linux runtime data, but
+  some labels and model outputs still need stronger scientific validation.
+
+
+15. KERNEL MEMORY KNOWLEDGE GRAPH REQUIREMENTS
+==============================================
+
+Required node types and current status:
+
+  Process
+    Status: implemented.
+
+  Thread
+    Status: partial.
+    Notes: thread count is included as a feature, but threads are not yet full
+    graph nodes.
+
+  CPU
+    Status: pending.
+
+  Memory Region
+    Status: partial.
+
+  NUMA Node
+    Status: pending / partial.
+    Notes: NUMA metrics exist, but NUMA nodes are not yet first-class graph
+    nodes.
+
+  Memory Zone
+    Status: pending / partial.
+    Notes: zone information exists, but memory zones are not yet first-class
+    graph nodes.
+
+  Buddy Allocator
+    Status: partial.
+    Notes: buddy allocator data contributes to labels, but graph modeling is
+    not yet complete.
+
+  Page Cache
+    Status: partial.
+
+  Slab Cache
+    Status: partial.
+
+  Huge Page
+    Status: partial.
+
+  Swap
+    Status: implemented / partial.
+
+  OOM State
+    Status: pending.
+
+Required edge types and current status:
+
+  owns
+    Status: partial.
+
+  allocates
+    Status: partial.
+
+  shares
+    Status: partial.
+
+  maps_to
+    Status: pending / partial.
+
+  cached_by
+    Status: pending / partial.
+
+  swapped_to
+    Status: partial.
+
+  compacted_into
+    Status: pending.
+
+  migrated_to
+    Status: pending.
+
+  belongs_to
+    Status: pending / partial.
+
+  numa_locality
+    Status: pending.
+
+Graph evolution:
+
+  Status: implemented.
+  Notes: graph snapshots are continuously generated and stored over time.
+
+
+16. TEMPORAL LEARNING REQUIREMENTS
+==================================
+
+Required:
+
+  KMKG(t) -> KMKG(t+1) -> KMKG(t+2) -> KMKG(t+3) -> KMKG(t+4)
+
+Current status:
+
+  Implemented / partial.
+
+Implemented:
+
+  - temporal graph windows
+  - target timestamp generation
+  - sequence database storage
+  - training dataset loading
+  - refreshed label generation in regenerate mode
+
+Still pending:
+
+  - formal normalization report
+  - automatic validation report
+  - persistent train split
+  - persistent validation split
+  - persistent test split
+  - dataset statistics report
+
+
+17. SCIENTIFIC LABEL REQUIREMENTS
+=================================
+
+Required labels and current status:
+
+  Memory Pressure
+    Requirement: derived from Linux memory pressure formulas.
+    Status: implemented / partial.
+    Notes: currently derived from RAM availability/free memory relationships.
+
+  Fragmentation
+    Requirement: derived from Buddy Allocator information.
+    Status: implemented / partial.
+    Notes: now uses buddy allocator statistics where present, but should be
+    strengthened with a full allocator fragmentation model.
+
+  NUMA Imbalance
+    Requirement: derived from numastat.
+    Status: implemented / partial.
+    Notes: now uses NUMA statistics where present, but should be refined with
+    locality-aware formulas.
+
+  Huge Page Utilization
+    Requirement: derived from THP statistics.
+    Status: partial.
+    Notes: huge page usage is computed, but full THP-specific statistics still
+    need stronger integration.
+
+  Swap Usage
+    Requirement: derived from vmstat.
+    Status: implemented / partial.
+    Notes: swap usage is computed from runtime swap fields; vmstat-derived
+    enrichment should continue.
+
+No placeholder labels:
+
+  Status: improved but not fully complete.
+  Notes: the largest placeholder-style labels have been replaced with runtime
+  formulas, but final research-grade formulas still need more validation.
+
+
+18. MODEL REQUIREMENTS
+======================
+
+Required architecture:
+
+  GraphSAGE
+      -> Temporal GRU
+      -> Attention
+      -> Residual Connection
+      -> Multi-output Regression Head
+
+Current status:
+
+  Partial.
+
+Implemented:
+
+  - graph neural network training pipeline
+  - temporal graph sequence loading
+  - multi-output regression targets
+  - checkpoint saving
+
+Still pending or requiring confirmation:
+
+  - complete GraphSAGE plus Temporal GRU architecture
+  - attention layer
+  - residual connection
+  - explicit memory health score output
+  - model architecture documentation
+
+Required prediction outputs:
+
+  Memory Pressure
+    Status: implemented.
+
+  Fragmentation
+    Status: implemented.
+
+  Swap Usage
+    Status: implemented.
+
+  Huge Page Utilization
+    Status: implemented.
+
+  NUMA Imbalance
+    Status: implemented.
+
+  Memory Health Score
+    Status: partial.
+    Notes: health-style dashboard scoring exists, but a formal model output
+    should still be added.
+
+Required stored metadata:
+
+  Prediction
+    Status: implemented.
+
+  Confidence
+    Status: implemented.
+
+  Uncertainty
+    Status: implemented.
+
+  Prediction Interval
+    Status: pending.
+
+  Inference Latency
+    Status: implemented.
+
+  Memory Trend
+    Status: implemented.
+
+
+19. MODEL PERFORMANCE TARGETS
+=============================
+
+The required research targets are listed below with the current measured
+values. Lower MAE and RMSE are better. Higher R2 is better.
+
+Memory Pressure target:
+
+  Required MAE:   < 0.15
+  Current MAE:    0.7725222849044128
+  Status:         not met
+
+  Required RMSE:  < 0.20
+  Current RMSE:   0.8180367274967488
+  Status:         not met
+
+  Required R2:    > 0.80
+  Current R2:     -2.021122457709489
+  Status:         not met
+
+Fragmentation target:
+
+  Required MAE:   < 0.20
+  Current MAE:    0.7809219119181999
+  Status:         not met
+
+  Required RMSE:  < 0.25
+  Current RMSE:   0.8196888855530896
+  Status:         not met
+
+  Required R2:    > 0.75
+  Current R2:     None
+  Status:         not met / not currently computable
+
+NUMA Imbalance target:
+
+  Required MAE:   < 0.15
+  Current MAE:    0.6255839783072612
+  Status:         not met
+
+  Required RMSE:  < 0.20
+  Current RMSE:   0.6461519111479643
+  Status:         not met
+
+  Required R2:    > 0.80
+  Current R2:     -0.9387315315982268
+  Status:         not met
+
+Swap Usage target:
+
+  Required MAE:   < 0.05
+  Current MAE:    0.0255891893675121
+  Status:         met
+
+  Required RMSE:  < 0.08
+  Current RMSE:   0.03405493013747522
+  Status:         met
+
+  Required R2:    > 0.95
+  Current R2:     None
+  Status:         not met / not currently computable
+
+Huge Page Utilization target:
+
+  Required MAE:   < 0.02
+  Current MAE:    0.0024578257540885644
+  Status:         met
+
+  Required RMSE:  < 0.03
+  Current RMSE:   0.0028184463016951763
+  Status:         met
+
+  Required R2:    > 0.98
+  Current R2:     None
+  Status:         not met / not currently computable
+
+Overall average target:
+
+  Required mean MAE:   < 0.12
+  Current mean MAE:    approximately 0.4414
+  Status:              not met
+
+  Required mean RMSE:  < 0.18
+  Current mean RMSE:   approximately 0.4641
+  Status:              not met
+
+  Required mean R2:    > 0.85
+  Current mean R2:     not met
+  Status:              not met
+
+Performance conclusion:
+
+  The infrastructure is working, but the current model does not yet satisfy
+  the required research-grade performance targets. Swap usage and huge page
+  utilization are currently the strongest targets. Memory pressure,
+  fragmentation, and NUMA imbalance require better labels, more data, and
+  stronger training.
+
+
+20. TRAINING REQUIREMENTS
+=========================
+
+Required training capabilities:
+
+  Early Stopping
+    Status: pending.
+
+  Learning Rate Scheduler
+    Status: pending.
+
+  Gradient Clipping
+    Status: implemented.
+
+  Checkpointing
+    Status: implemented.
+
+  Model Versioning
+    Status: pending.
+
+  Automatic Hyperparameter Logging
+    Status: partial / pending.
+
+  Automatic Experiment Tracking
+    Status: pending.
+
+  Deterministic Random Seed
+    Status: implemented.
+
+  Automatic Resume Training
+    Status: pending.
+
+  Hyperparameter Configuration
+    Status: partial.
+
+  YAML Based Configuration
+    Status: implemented / partial.
+
+
+21. SCIENTIFIC EVALUATION REQUIREMENTS
+======================================
+
+Required evaluation outputs:
+
+  MAE
+    Status: implemented.
+
+  RMSE
+    Status: implemented.
+
+  MAPE
+    Status: pending.
+
+  R2
+    Status: implemented where computable.
+
+  Explained Variance
+    Status: pending.
+
+  Prediction Drift
+    Status: pending.
+
+  Confidence Distribution
+    Status: pending.
+
+  Residual Distribution
+    Status: pending.
+
+  Error Histogram
+    Status: pending.
+
+  Prediction Timeline
+    Status: partial.
+
+  Per-target Evaluation
+    Status: implemented.
+
+  Confusion Matrix
+    Status: not applicable unless classification is later introduced.
+
+Current evaluation files:
+
+  data/evaluation/evaluation_report.txt
+  data/evaluation/evaluation_report.json
+  data/evaluation/prediction_evaluation_rows.csv
+
+
+22. SYSTEM PERFORMANCE REQUIREMENTS
+===================================
+
+Required measurements:
+
+  Collector Latency
+    Status: implemented / partial.
+
+  Graph Construction Time
+    Status: implemented / partial.
+
+  Dataset Generation Time
+    Status: partial.
+
+  Training Time
+    Status: pending / partial.
+
+  Inference Time
+    Status: implemented.
+
+  Recommendation Time
+    Status: pending.
+
+  Dashboard Refresh Time
+    Status: pending.
+
+  Database Query Time
+    Status: pending.
+
+  CPU Utilization
+    Status: partial.
+
+  RAM Utilization
+    Status: implemented / partial.
+
+  GPU Utilization
+    Status: pending if GPU is available.
+
+  SQLite Storage Growth
+    Status: pending / partial.
+
+
+23. GAME THEORY VALIDATION REQUIREMENTS
+=======================================
+
+Required validation:
+
+  Utility
+    Status: implemented / partial.
+
+  Cost
+    Status: implemented / partial.
+
+  Reward
+    Status: implemented / partial.
+
+  Resource Utilization
+    Status: pending / partial.
+
+  Recommendation Success Rate
+    Status: pending.
+
+  Recommendation Stability
+    Status: partial.
+
+  Convergence Iterations
+    Status: implemented / partial.
+
+  Nash Equilibrium Stability
+    Status: pending / partial.
+
+  Average Utility Gain
+    Status: pending / partial.
+
+Current state:
+
+  The recommendation engine now uses bounded best-response updates. This is a
+  useful first step, but formal Nash equilibrium validation and success-rate
+  tracking are still required for research completion.
+
+
+24. DASHBOARD REQUIREMENTS
+==========================
+
+Required dashboard style:
+
+  Similar to btop, Grafana, Netdata, and Cockpit.
+
+Current status:
+
+  Implemented / partial.
+
+Implemented or partially implemented:
+
+  - Kernel Health
+  - Memory Health
+  - Prediction Confidence
+  - Prediction Timeline
+  - Recommendation Timeline
+  - Kernel Events
+  - Memory Pressure
+  - Swap
+  - NUMA
+  - Huge Pages
+  - Buddy Allocator
+  - Slab Cache
+  - Memory Zones
+  - Training Metrics
+  - Evaluation Metrics
+  - CPU
+  - RAM
+  - Latency
+  - Alerts
+  - Recommendation History
+  - System Status
+  - Database Status
+  - Model Status
+
+Still pending:
+
+  - Interactive Kernel Memory Knowledge Graph
+  - full eBPF status
+  - richer logs panel
+  - deeper process drill-down
+  - more Grafana-style professional visualization polish
+
+
+25. LONG-DURATION VALIDATION REQUIREMENTS
+=========================================
+
+Required runtime tests:
+
+  6-hour runtime test
+    Status: pending.
+
+  12-hour runtime test
+    Status: pending.
+
+  24-hour runtime test
+    Status: pending.
+
+Required validation topics:
+
+  memory leaks
+    Status: pending.
+
+  collector stability
+    Status: pending / partial.
+
+  database growth
+    Status: pending / partial.
+
+  prediction consistency
+    Status: pending.
+
+  service failures
+    Status: pending.
+
+  automatic recovery
+    Status: pending.
+
+
+26. CODE QUALITY REQUIREMENTS
+=============================
+
+Required for every module:
+
+  Docstrings
+    Status: partial.
+
+  Type hints
+    Status: partial.
+
+  Logging
+    Status: implemented / partial.
+
+  Exception handling
+    Status: partial.
+
+  Unit tests
+    Status: partial.
+
+  Integration tests
+    Status: pending / partial.
+
+  SOLID principles
+    Status: partial.
+
+  PEP-8
+    Status: partial.
+
+Current verification:
+
+  pytest result: 8 passed.
+
+Remaining code-quality need:
+
+  More tests are required for graph generation, inference generation, temporal
+  sequence generation, dashboard smoke behavior, and full-pipeline integration.
+
+
+27. FINAL DELIVERABLE REQUIREMENTS
+==================================
+
+Required final deliverables:
+
+  README.md
+    Status: pending / partial.
+
+  Architecture Diagram
+    Status: pending.
+
+  Database Schema
+    Status: implemented / partial.
+
+  Kernel Memory Knowledge Graph Specification
+    Status: pending.
+
+  Developer Guide
+    Status: pending.
+
+  Installation Guide
+    Status: pending.
+
+  API Documentation
+    Status: pending.
+
+  User Guide
+    Status: pending.
+
+  Evaluation Report PDF
+    Status: pending.
+
+  CSV Results
+    Status: implemented.
+
+  JSON Results
+    Status: implemented.
+
+  LaTeX Tables
+    Status: pending.
+
+  Publication-quality Figures
+    Status: pending.
+
+
+28. FINAL ACCEPTANCE CRITERIA STATUS
+====================================
+
+End-to-end pipeline executes successfully:
+
+  Status: satisfied for local prototype.
+
+All Linux metrics are collected from native kernel interfaces:
+
+  Status: partial.
+
+Kernel Memory Knowledge Graph is continuously generated:
+
+  Status: partial / satisfied for current graph snapshots.
+
+Temporal Graph Neural Network successfully trains:
+
+  Status: satisfied for prototype training.
+
+Predictions are reproducible:
+
+  Status: partial.
+
+Recommendation engine reaches stable game-theoretic decisions:
+
+  Status: partial.
+
+Dashboard displays real-time runtime intelligence:
+
+  Status: satisfied / partial.
+
+Scientific evaluation satisfies target performance metrics:
+
+  Status: not yet satisfied.
+
+Documentation is complete:
+
+  Status: not yet satisfied.
+
+Implementation faithfully matches the proposed IEEE research paper:
+
+  Status: partial.
+
+Framework is suitable for reproducible research and conference demonstration:
+
+  Status: not yet fully satisfied.
+
+
+29. RESEARCH-GRADE COMPLETION ROADMAP
+=====================================
+
+Priority 1:
+
+  Improve labels and model quality.
+
+  Required work:
+    - stronger Linux memory pressure formula
+    - stronger buddy allocator fragmentation formula
+    - stronger NUMA locality and imbalance formula
+    - THP-specific huge page labels
+    - vmstat-enriched swap labels
+    - longer data collection run
+    - retraining with a larger dataset
+
+Priority 2:
+
+  Complete model architecture.
+
+  Required work:
+    - GraphSAGE encoder
+    - Temporal GRU
+    - attention layer
+    - residual connection
+    - formal memory health score output
+    - prediction intervals
+
+Priority 3:
+
+  Complete scientific evaluation.
+
+  Required work:
+    - MAPE
+    - explained variance
+    - residual distribution
+    - confidence distribution
+    - drift detection
+    - prediction timeline
+    - error histograms
+    - LaTeX tables
+    - publication figures
+
+Priority 4:
+
+  Complete kernel integration.
+
+  Required work:
+    - pagetypeinfo
+    - PSI
+    - perf
+    - tracefs
+    - eBPF tracepoints
+
+Priority 5:
+
+  Complete dashboard and documentation.
+
+  Required work:
+    - interactive KMKG visualization
+    - full logs panel
+    - eBPF status panel
+    - architecture diagram
+    - developer guide
+    - user guide
+    - installation guide
+    - publication-ready evaluation report
+
+
+30. FINAL RESEARCH STATUS
+=========================
+
+Current classification:
+
+  Working end-to-end prototype.
+
+Not yet:
+
+  Complete IEEE/ACM research-grade framework.
+
+Main reason:
+
+  The software pipeline is operational, but the scientific model performance,
+  full kernel tracing integration, long-duration validation, and final
+  publication deliverables are not complete yet.
+
+Best current description:
+
+  The project is a strong functional prototype and a solid base for a
+  research-grade Linux Kernel Memory Intelligence Framework. The next stage
+  should focus on scientific rigor, model performance, reproducibility, and
+  publication-quality evaluation.
+
+
+31. LATEST OBSERVED AND ESTIMATED DETAILS
+=========================================
+
+Latest observation date:
+
+  2026-07-03
+
+Latest observed runtime database state:
+
+  memory_metrics       5056
+  process_metrics      270612
+  graph_snapshots      8097
+  temporal_sequences   5203
+  predictions          8094
+  recommendations      23759
+  events               1924
+  graph_metadata       4805
+  graph_nodes          254571
+  graph_edges          480312
+
+Observed system behavior:
+
+  - The collector is producing real Linux memory/process samples.
+  - Graph snapshot generation is active and growing over time.
+  - Prediction generation is active and closely follows graph snapshot count.
+  - Recommendation generation is active and has produced many recommendation
+    rows.
+  - Event generation is active, with de-duplication reducing repeated alert
+    spam.
+  - Dashboard startup has been smoke-tested successfully.
+  - Evaluation report generation works and produces TXT, JSON, and CSV files.
+
+Observed model/evaluation state:
+
+  Evaluation samples:
+    5200
+
+  Mean confidence:
+    0.3677543425612724
+
+  Mean uncertainty:
+    0.00013027282334302865
+
+  Mean inference latency:
+    2.0627614179032276 ms
+
+Observed strongest prediction targets:
+
+  swap_usage
+    MAE:  0.0255891893675121
+    RMSE: 0.03405493013747522
+    Research target status: MAE and RMSE targets are met.
+
+  huge_page_usage
+    MAE:  0.0024578257540885644
+    RMSE: 0.0028184463016951763
+    Research target status: MAE and RMSE targets are met.
+
+Observed weakest prediction targets:
+
+  memory_pressure
+    MAE:  0.7725222849044128
+    RMSE: 0.8180367274967488
+    R2:   -2.021122457709489
+    Research target status: not met.
+
+  fragmentation
+    MAE:  0.7809219119181999
+    RMSE: 0.8196888855530896
+    R2:   not currently computable
+    Research target status: not met.
+
+  numa_imbalance
+    MAE:  0.6255839783072612
+    RMSE: 0.6461519111479643
+    R2:   -0.9387315315982268
+    Research target status: not met.
+
+Estimated completion by major area:
+
+  Runtime data collection:
+    Estimated completion: 75%
+    Reason: procfs/vmstat/buddy/slab/NUMA-style collection exists, but full
+    PSI, perf, tracefs, pagetypeinfo, and eBPF integration are still pending.
+
+  Database and persistence:
+    Estimated completion: 85%
+    Reason: main tables, runtime inserts, predictions, events,
+    recommendations, and graph metadata are working. Formal migration
+    versioning is still pending.
+
+  Graph snapshot pipeline:
+    Estimated completion: 80%
+    Reason: graph snapshots are generated continuously, but the full research
+    KMKG node/edge specification is not yet complete.
+
+  Temporal dataset generation:
+    Estimated completion: 80%
+    Reason: sequence generation works and can refresh labels, but persistent
+    train/validation/test splits and dataset reports are still pending.
+
+  Model training pipeline:
+    Estimated completion: 70%
+    Reason: training, validation split, checkpointing, deterministic seed, and
+    gradient clipping exist. Early stopping, scheduler, resume training, model
+    versioning, and experiment tracking are pending.
+
+  Inference pipeline:
+    Estimated completion: 80%
+    Reason: predictions, confidence, uncertainty, latency, trend, events, and
+    recommendations are generated. Prediction intervals and model health
+    monitoring are pending.
+
+  Dashboard:
+    Estimated completion: 70%
+    Reason: dashboard is functional and includes many important runtime views.
+    Interactive KMKG visualization, full logs, eBPF status, and deeper
+    drill-down remain pending.
+
+  Scientific evaluation:
+    Estimated completion: 45%
+    Reason: MAE, RMSE, R2, CSV, JSON, and TXT reporting exist. MAPE,
+    explained variance, drift, residual distribution, histograms, LaTeX tables,
+    publication figures, and PDF report generation are pending.
+
+  Game-theoretic recommendation validation:
+    Estimated completion: 45%
+    Reason: recommendations and bounded best-response logic exist, but formal
+    Nash stability, success tracking, convergence reporting, and average
+    utility gain analysis are pending.
+
+  Documentation and deliverables:
+    Estimated completion: 45%
+    Reason: implementation and project reports exist. README, architecture
+    diagram, developer guide, installation guide, user guide, KMKG
+    specification, API docs, PDF evaluation report, LaTeX tables, and figures
+    remain pending.
+
+Overall estimated status:
+
+  Functional local prototype:
+    80% complete
+
+  Research-grade framework:
+    60-65% complete
+
+  Production/conference-ready system:
+    45-50% complete
+
+Latest technical conclusion:
+
+  The system is actively producing data and running end to end. The strongest
+  engineering evidence is that the database, graph snapshots, predictions,
+  events, recommendations, evaluation reports, and dashboard are all working.
+
+  The strongest scientific weakness is prediction quality on memory_pressure,
+  fragmentation, and numa_imbalance. These targets currently miss the required
+  research thresholds by a large margin.
+
+Latest estimated research risk:
+
+  High risk:
+    model accuracy, scientific label quality, eBPF/tracefs integration,
+    long-duration validation, publication deliverables.
+
+  Medium risk:
+    dashboard polish, graph richness, recommendation validation, experiment
+    tracking.
+
+  Low risk:
+    SQLite persistence, basic collection, graph snapshot storage, prediction
+    row generation, evaluation file generation, run.sh modes.
+
+Latest recommended next action:
+
+  The next best engineering step is to improve scientific evaluation and label
+  quality before adding more dashboard features. Better labels and a larger
+  train/validation/test split are the fastest path toward improving the weak
+  MAE/RMSE/R2 results.
+
+
+32. ACTUAL MEASURED VALUES FOR RESEARCH DOCUMENTATION
+=====================================================
+
+Measurement timestamp:
+
+  2026-07-03T10:16:56Z
+
+This section contains actual observed values measured from the current local
+workspace, runtime database, Python environment, model checkpoint, and
+evaluation outputs. Values marked "not measured" are not currently available
+from the implemented instrumentation and must not be treated as completed.
+
+
+32.1 Project Summary Values
+---------------------------
+
+Project name:
+
+  Graph Memory Intelligence Framework
+
+Version:
+
+  prototype-current
+
+Build date:
+
+  2026-07-03
+
+Git branch:
+
+  main
+
+Git commit hash:
+
+  0f579b02300958d7cbd37d9c7b198542c90a9bca
+
+Total source/report/runtime files counted outside venv, .git, __pycache__, and
+.pytest_cache:
+
+  90
+
+Total Python files:
+
+  37
+
+Total Python lines of code:
+
+  3816
+
+Files by extension:
+
+  .py              37
+  .md              14
+  .log             14
+  .sh              7
+  .txt             5
+  .service         4
+  .pt              3
+  .yaml            1
+  .sql             1
+  .csv             1
+  .json            1
+  .db              1
+  no extension     1
+
+Primary programming language:
+
+  Python
+
+Shell/support languages:
+
+  Bash, YAML, SQL, Markdown, TXT, JSON
+
+
+32.2 Framework Dependencies
+---------------------------
+
+Configured requirements:
+
+  python-dateutil==2.8.2
+  psutil>=5.9.0
+  pyzmq>=25.0.0
+  streamlit>=1.24.0
+  sqlalchemy>=2.0.0
+  torch>=2.0.0
+  torchvision>=0.15.0
+  torchaudio>=2.0.0
+  torch-geometric>=2.3.0
+  pyyaml>=6.0
+  numpy>=1.24.0
+  pandas>=2.0.0
+  scipy>=1.9.0
+  scikit-learn>=1.3.0
+  matplotlib>=3.5.0
+  seaborn>=0.12.0
+  pytest>=8.0.0
+
+Important installed versions:
+
+  Python:                 3.13.5
+  SQLite:                 3.46.1
+  PyTorch:                2.12.1+cu130
+  PyTorch Geometric:      2.8.0
+  NetworkX:               3.6.1
+  Streamlit:              1.58.0
+  pandas:                 3.0.3
+  NumPy:                  2.5.0
+  scikit-learn:           1.9.0
+  SciPy:                  1.18.0
+  matplotlib:             3.11.0
+  seaborn:                0.13.2
+  pytest:                 9.1.1
+  Plotly:                 not installed/importable
+
+
+32.3 Experimental Environment Values
+------------------------------------
+
+Operating system:
+
+  Debian GNU/Linux 13 (trixie)
+
+Linux kernel:
+
+  6.12.90+deb13.1-cloud-amd64
+
+Platform:
+
+  Linux-6.12.90+deb13.1-cloud-amd64-x86_64-with-glibc2.41
+
+CPU model:
+
+  Intel(R) Xeon(R) CPU @ 2.80GHz
+
+CPU architecture:
+
+  x86_64
+
+Logical CPUs:
+
+  32
+
+Physical topology observed by lscpu:
+
+  sockets:              2
+  cores per socket:     8
+  threads per core:     2
+  NUMA nodes:           2
+  NUMA node0 CPUs:      0-7,16-23
+  NUMA node1 CPUs:      8-15,24-31
+
+RAM:
+
+  125.8867 GiB
+
+Swap:
+
+  0.0 GiB
+
+Huge page configuration:
+
+  HugePages_Total: 0
+  HugePages_Free:  0
+
+Transparent huge pages:
+
+  [always] madvise never
+
+Disk:
+
+  device:       /dev/sda1
+  model:        PersistentDisk
+  type:         non-rotational disk
+  filesystem:   ext4
+  total size:   approximately 99 GiB
+  used:         approximately 15 GiB
+  available:    approximately 80 GiB
+  usage:        16%
+
+GPU:
+
+  not measured from system hardware.
+  PyTorch package includes CUDA build support, but no GPU utilization value was
+  measured in this report.
+
+
+32.4 Database Actual Values
+---------------------------
+
+Database path:
+
+  data/memory_intelligence.db
+
+Database size:
+
+  204701696 bytes
+  approximately 195.22 MiB
+
+Table row counts:
+
+  ebpf_events          0
+  events               1924
+  graph_edges          480312
+  graph_metadata       4805
+  graph_nodes          254571
+  graph_snapshots      8097
+  memory_metrics       5056
+  predictions          8094
+  process_metrics      270612
+  recommendations      23759
+  sqlite_sequence      12
+  temporal_sequences   5203
+  training_metadata    1
+  workload_events      40
+
+Measured database time spans and rates:
+
+  memory_metrics
+    first timestamp:       1783051140
+    latest timestamp:      1783073816
+    duration seconds:      22676
+    rows per minute:       13.16898923972482
+
+  graph_snapshots
+    first timestamp:       1783051140
+    latest timestamp:      1783073816
+    duration seconds:      22676
+    rows per minute:       21.21538190156994
+
+  predictions
+    first timestamp:       1783051140
+    latest timestamp:      1783073815
+    duration seconds:      22675
+    rows per minute:       21.21367144432194
+
+  recommendations
+    first timestamp:       1783063152
+    latest timestamp:      1783073815
+    duration seconds:      10663
+    rows per minute:       131.52396136171808
+
+  events
+    first timestamp:       1783063152
+    latest timestamp:      1783073813
+    duration seconds:      10661
+    rows per minute:       10.828252509145484
+
+Measured average query time:
+
+  SELECT COUNT(*) FROM predictions averaged over 100 runs:
+    0.013500049972208217 ms
+
+Table column counts:
+
+  ebpf_events          10 columns
+  events               9 columns
+  graph_edges          10 columns
+  graph_metadata       12 columns
+  graph_nodes          6 columns
+  graph_snapshots      8 columns
+  memory_metrics       27 columns
+  predictions          13 columns
+  process_metrics      13 columns
+  recommendations      10 columns
+  sqlite_sequence      2 columns
+  temporal_sequences   12 columns
+  training_metadata    4 columns
+  workload_events      7 columns
+
+Indexes present:
+
+  idx_ebpf_events_timestamp
+  idx_events_timestamp
+  idx_graph_edges_timestamp
+  idx_graph_metadata_timestamp
+  idx_graph_nodes_timestamp
+  idx_graph_snapshots_timestamp
+  idx_memory_metrics_timestamp
+  idx_predictions_timestamp
+  idx_predictions_unique_timestamp
+  idx_process_metrics_timestamp
+  idx_recommendations_timestamp
+  idx_temporal_sequences_start
+  idx_temporal_sequences_window
+
+
+32.5 Kernel Memory Knowledge Graph Actual Values
+------------------------------------------------
+
+Total graph snapshots:
+
+  8097
+
+Graph metadata rows:
+
+  4805
+
+Graph node rows:
+
+  254571
+
+Graph edge rows:
+
+  480312
+
+Average nodes per metadata-backed graph:
+
+  52.98011002962336
+
+Average edges per metadata-backed graph:
+
+  99.96022005924672
+
+Average graph degree:
+
+  3.7734999041472297
+
+Latest loaded graph:
+
+  node count:          53
+  edge count:          100
+  feature dimension:   5
+
+Graph serialized blob size:
+
+  average bytes:       6444.564978797705
+  total bytes:         51672522
+  total MiB:           approximately 49.28 MiB
+
+Average graph build latency:
+
+  173.37633743225032 ms
+
+Observed graph node type counts:
+
+  node_type 0: 236206
+  node_type 2: 4726
+  node_type 3: 4726
+  node_type 4: 4726
+
+Observed graph edge type counts:
+
+  edge_type 0: 236206
+  edge_type 4: 236206
+
+Graph density:
+
+  not measured.
+
+Connected components:
+
+  not measured.
+
+Maximum degree:
+
+  not measured.
+
+
+32.6 Dataset Actual Values
+--------------------------
+
+Temporal sequence rows:
+
+  5203
+
+Sequence length:
+
+  4
+
+Prediction horizon:
+
+  1
+
+Feature dimension:
+
+  5
+
+Target dimension:
+
+  5
+
+Training samples used by latest training run:
+
+  derived from 5203 temporal sequences with validation split configured at 0.2.
+
+Estimated split from configured validation split:
+
+  train samples:       approximately 4163
+  validation samples:  approximately 1040
+  test samples:        0
+
+Important note:
+
+  The train/validation split is created at training time. Persistent split
+  files are not yet generated. A formal test split is still pending.
+
+Normalization method:
+
+  feature-level normalization/clamping is partially implemented in the data
+  preparation path; a formal normalization report is not yet generated.
+
+Missing values:
+
+  not fully measured in this report.
+
+Dataset balance:
+
+  not fully measured in this report.
+
+
+32.7 Model Actual Values
+------------------------
+
+Model class:
+
+  TemporalGraphSAGE
+
+Implemented architecture:
+
+  GCNConv stack
+      -> ReLU activations
+      -> global mean pooling
+      -> GRU
+      -> Linear
+      -> ReLU
+      -> Linear multi-output regression head
+
+Important architecture note:
+
+  The current class is named TemporalGraphSAGE, but the implemented graph
+  convolution layer is GCNConv. A true GraphSAGE convolution implementation is
+  still required for exact research-paper alignment.
+
+Input dimension:
+
+  5
+
+Hidden dimension:
+
+  128
+
+Output dimension:
+
+  5
+
+Number of graph convolution layers:
+
+  3
+
+Activation function:
+
+  ReLU
+
+Optimizer:
+
+  Adam
+
+Learning rate:
+
+  0.001
+
+Loss function:
+
+  MSELoss
+
+Batch size:
+
+  8
+
+Configured epochs:
+
+  5
+
+Validation split:
+
+  0.2
+
+Gradient clipping:
+
+  enabled
+
+Gradient clipping norm:
+
+  1.0
+
+Deterministic seed:
+
+  42
+
+Scheduler:
+
+  not implemented.
+
+Dropout:
+
+  not implemented.
+
+Attention layers:
+
+  not implemented.
+
+Residual connections:
+
+  not implemented.
+
+Total parameters:
+
+  150021
+
+Trainable parameters:
+
+  150021
+
+Checkpoint path:
+
+  data/gnn_checkpoint.pt
+
+Checkpoint size:
+
+  605829 bytes
+  approximately 591.63 KiB
+
+Checkpoint keys:
+
+  model_state_dict
+  epoch
+  train_loss
+  val_loss
+  config
+
+
+32.8 Training Actual Values
+---------------------------
+
+Latest checkpoint epoch:
+
+  4
+
+Latest checkpoint training loss:
+
+  0.04755353645883311
+
+Latest checkpoint validation loss:
+
+  0.04212515141026905
+
+Best epoch:
+
+  4
+
+Training time:
+
+  not measured in current instrumentation.
+
+Epoch duration:
+
+  not measured in current instrumentation.
+
+Learning rate history:
+
+  not measured.
+
+Gradient norm history:
+
+  not measured.
+
+GPU usage:
+
+  not measured.
+
+CPU usage during training:
+
+  not measured.
+
+RAM usage during training:
+
+  not measured.
+
+Training stability:
+
+  partial evidence only. Latest run saved a checkpoint with validation loss
+  lower than training loss, but long-run stability is not yet measured.
+
+
+32.9 Scientific Evaluation Actual Values
+----------------------------------------
+
+Evaluation rows:
+
+  5200
+
+Mean confidence:
+
+  0.3677543425612724
+
+Mean uncertainty:
+
+  0.00013027282334302865
+
+Mean inference latency from evaluation report:
+
+  2.0627614179032276 ms
+
+Per-target MAE/RMSE/R2:
+
+  memory_pressure
+    MAE:   0.7725222849044128
+    RMSE:  0.8180367274967488
+    R2:    -2.021122457709489
+
+  fragmentation
+    MAE:   0.7809219119181999
+    RMSE:  0.8196888855530896
+    R2:    not computable because the current true-value distribution is flat
+
+  swap_usage
+    MAE:   0.0255891893675121
+    RMSE:  0.03405493013747522
+    R2:    not computable because the current true-value distribution is flat
+
+  huge_page_usage
+    MAE:   0.0024578257540885644
+    RMSE:  0.0028184463016951763
+    R2:    not computable because the current true-value distribution is flat
+
+  numa_imbalance
+    MAE:   0.6255839783072612
+    RMSE:  0.6461519111479643
+    R2:    -0.9387315315982268
+
+Additional measured evaluation values:
+
+  memory_pressure
+    MAPE percent:          847.6118075617034
+    bias:                  -0.1324074944737217
+    error variance:        0.6516523429407816
+    explained variance:    -1.9419730154276564
+    true min/avg/max:      0.0291877899942131 / 0.6143490942565646 / 1.0
+    pred min/avg/max:      0.0393086969852447 / 0.48194159978284284 / 1.0
+
+  fragmentation
+    MAPE percent:          not meaningful because true values are all 0.0
+    bias:                  0.7809219119181999
+    error variance:        0.06205083658528919
+    explained variance:    not computable
+    true min/avg/max:      0.0 / 0.0 / 0.0
+    pred min/avg/max:      0.4917283058166504 / 0.7809219119181999 / 1.0
+
+  swap_usage
+    MAPE percent:          not meaningful because true values are all 0.0
+    bias:                  0.025589189367512064
+    error variance:        0.0005049316541819234
+    explained variance:    not computable
+    true min/avg/max:      0.0 / 0.0 / 0.0
+    pred min/avg/max:      0.0 / 0.025589189367512064 / 0.0511444956064224
+
+  huge_page_usage
+    MAPE percent:          not meaningful because true values are all 0.0
+    bias:                  0.002457825754088516
+    error variance:        0.000001902732118078193
+    explained variance:    not computable
+    true min/avg/max:      0.0 / 0.0 / 0.0
+    pred min/avg/max:      0.0 / 0.002457825754088516 / 0.0071023264899849
+
+  numa_imbalance
+    MAPE percent:          not meaningful because true values include zeros
+    bias:                  0.15922443302825345
+    error variance:        0.392159872206998
+    explained variance:    -0.8210067673050752
+    true min/avg/max:      0.0 / 0.3474944012951252 / 1.0
+    pred min/avg/max:      0.2981134355068207 / 0.5067188343233787 / 0.6991022825241089
+
+Average MAE across five targets:
+
+  approximately 0.4414
+
+Average RMSE across five targets:
+
+  approximately 0.4641
+
+Evaluation conclusion:
+
+  The evaluation system is producing real numeric reports. However, several
+  true target distributions are currently flat or zero-heavy, making R2 and
+  MAPE invalid or misleading for those targets. This confirms that stronger
+  label generation and richer runtime workloads are required before claiming
+  research-grade model accuracy.
+
+
+32.10 Prediction Distribution Actual Values
+-------------------------------------------
+
+Prediction table distribution:
+
+  memory_pressure
+    min: 0.03930869698524475
+    avg: 0.5259845762681906
+    max: 1.0
+
+  fragmentation
+    min: 0.00046528177335858345
+    avg: 0.5076747891289615
+    max: 1.0
+
+  swap_usage
+    min: 0.0
+    avg: 0.016697247007886593
+    max: 0.051144495606422424
+
+  huge_page_usage
+    min: 0.0
+    avg: 0.002043472538257613
+    max: 0.007102326489984989
+
+  numa_imbalance
+    min: 0.17438550293445587
+    avg: 0.4646182199179182
+    max: 0.9500465393066406
+
+  confidence
+    min: 0.5772596043692646
+    avg: 0.749111303594586
+    max: 0.9998243785932844
+
+  uncertainty
+    min: 0.00017562140671555586
+    avg: 0.25088869640541406
+    max: 0.4227403956307354
+
+  inference_latency_ms
+    min: 3.1594659958500415
+    avg: 5.319690568858012
+    max: 199.4142749972525
+
+
+32.11 System Performance Actual Values
+--------------------------------------
+
+Collector latency:
+
+  partially stored by collector, but aggregate report not yet generated.
+
+Graph generation latency:
+
+  average graph build latency:
+    173.37633743225032 ms
+
+Inference latency:
+
+  evaluation report mean:
+    2.0627614179032276 ms
+
+  prediction table average:
+    5.319690568858012 ms
+
+Recommendation latency:
+
+  not measured.
+
+Dashboard refresh time:
+
+  not measured.
+
+Database query time:
+
+  average SELECT COUNT(*) FROM predictions:
+    0.013500049972208217 ms
+
+SQLite storage size:
+
+  204701696 bytes
+
+Graphs per minute:
+
+  21.21538190156994
+
+Predictions per minute:
+
+  21.21367144432194
+
+Recommendations per minute:
+
+  131.52396136171808
+
+Events per minute:
+
+  10.828252509145484
+
+CPU utilization:
+
+  not measured in this report.
+
+Memory utilization:
+
+  not measured in this report.
+
+Disk utilization:
+
+  16% used on /home/higherstudies6108/GNN filesystem.
+
+Network usage:
+
+  not measured.
+
+
+32.12 Game-Theory Actual Values
+-------------------------------
+
+Recommendation rows:
+
+  23759
+
+Recommendation generation rate:
+
+  131.52396136171808 recommendations per minute over the observed
+  recommendation window.
+
+Configured game parameters:
+
+  swap_cost:          1.3
+  huge_page_reward:   0.8
+  delay_penalty:      0.4
+
+Implemented strategy names:
+
+  stay
+  swap
+  compact
+  use_huge_pages
+  delay_allocation
+  cache_reclaim
+
+Measured utility gain:
+
+  not yet aggregated.
+
+Recommendation success rate:
+
+  not measured.
+
+Recommendation acceptance rate:
+
+  not measured.
+
+Nash equilibrium stability:
+
+  not formally measured.
+
+Convergence iterations:
+
+  stored in recommendation metadata for bounded best-response outputs, but no
+  aggregate convergence report has been generated yet.
+
+
+32.13 Code Quality Actual Values
+--------------------------------
+
+Current automated test command:
+
+  venv/bin/python -m pytest
+
+Current test result:
+
+  8 passed
+
+Current test files:
+
+  tests/test_config.py
+  tests/test_database.py
+  tests/test_system.py
+
+Cyclomatic complexity:
+
+  not measured.
+
+Maintainability index:
+
+  not measured.
+
+Code coverage:
+
+  not measured.
+
+PEP-8 compliance:
+
+  not measured by an automated linter.
+
+Type hint coverage:
+
+  not measured.
+
+Security scan:
+
+  not measured.
+
+Dependency analysis:
+
+  package list captured, but vulnerability/security analysis is not measured.
+
+
+32.14 Documentation Deliverable Actual Values
+---------------------------------------------
+
+Existing documentation/report files:
+
+  README.md
+  BUG_FIXES.md
+  BUILD_SUMMARY.md
+  FIXES_VERIFIED.md
+  IMPLEMENTATION_STATUS_REPORT.txt
+  IMPLEMENTATION_SUMMARY.md
+  PROJECT_BRIEF_REPORT.txt
+  PROJECT_DETAILS_BRIEF.txt
+  docs/api.md
+  docs/architecture.md
+  docs/dataset.md
+  docs/dataset_generation.md
+  docs/developer_manual.md
+  docs/evaluation.md
+  docs/installation.md
+  docs/model.md
+  docs/user_manual.md
+  data/evaluation/evaluation_report.txt
+  data/evaluation/evaluation_report.json
+  data/evaluation/prediction_evaluation_rows.csv
+
+Required formats status:
+
+  TXT:
+    implemented.
+
+  JSON:
+    implemented for evaluation report.
+
+  CSV:
+    implemented for evaluation rows.
+
+  Markdown:
+    partially implemented through docs/*.md files.
+
+  HTML:
+    not generated.
+
+  PDF:
+    not generated.
+
+  LaTeX tables:
+    not generated.
+
+  Publication-quality figures:
+    not generated.
+
+
+32.15 Final Actual Readiness Score
+----------------------------------
+
+Measured/estimated readiness by required area:
+
+  Linux Integration:                    55%
+  Kernel Memory Knowledge Graph:         55%
+  Temporal Learning:                     70%
+  Graph Neural Network:                  55%
+  Game Theory:                           45%
+  Scientific Evaluation:                 50%
+  Dashboard:                             70%
+  Documentation:                         55%
+  Reproducibility:                       55%
+  Code Quality:                          45%
+
+Overall research readiness score:
+
+  55.5%
+
+Final acceptance result:
+
+  FAIL for complete research-grade acceptance.
+
+Reason:
+
+  The end-to-end prototype works and many actual values are now measured, but
+  full research acceptance requires stronger model performance, complete kernel
+  source integration, long-duration validation, formal code-quality metrics,
+  dashboard screenshots, HTML/PDF/LaTeX deliverables, publication figures, and
+  final PASS-level scientific evaluation.
+
+Practical current status:
+
+  The project is a working, measurable, instrumented prototype. It is not yet
+  complete as a publishable IEEE/ACM research artifact.
